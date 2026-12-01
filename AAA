@@ -1,48 +1,15 @@
-# azure-pipelines.yml
+Streamlit CI/CD – Development Completed
+Hi Amey,
 
-trigger:
-- main
+I wanted to share an update on the Streamlit CI/CD implementation.
 
-pool:
-  vmImage: 'ubuntu-latest'
+The development has been completed successfully, and there are currently no blockers. The implementation is ready for a walkthrough.
 
-steps:
-- script: |
-    echo "##vso[task.setvariable variable=AZURE_DEVOPS_EXT_PAT]$(PersonalAccessToken)"
-  displayName: 'Set Personal Access Token'
+Please find the attached document for an overview of the implementation and related details.
 
-- script: |
-    echo $(AZURE_DEVOPS_EXT_PAT) | az devops login --organization https://dev.azure.com/your-organization
-  displayName: 'Login to Azure DevOps'
+I will schedule a demo this Thursday to walk everyone through the CI/CD workflow, explain the implementation and deployment process, and address any questions or feedback.
 
-# Add more pipeline steps as needed
+Please let me know if there are any specific topics you would like me to cover during the demo.
 
-
-trigger:
-- main
-
-pool:
-  vmImage: 'ubuntu-latest'  # Adjust as needed for your agent type
-
-steps:
-- task: PowerShell@2
-  displayName: 'Install PowerShell'
-  inputs:
-    targetType: 'inlineScript'
-    script: |
-      sudo apt-get update && sudo apt-get install -y powershell
-
-- task: PowerShell@2
-  displayName: 'Login to Azure DevOps'
-  inputs:
-    targetType: 'inlineScript'
-    script: |
-      # Ensure PowerShell is loaded
-      pwsh
-
-      # Connect to Azure DevOps
-      Connect-AzDev -PersonalAccessToken $(PAT) -Organization https://dev.azure.com/yourorg
-
-      # Your subsequent PowerShell script goes here
-      # For example, to get a list of pipelines:
-      Get-AzDevPipeline -Project "YourProjectName"
+Thanks,  
+Girish
