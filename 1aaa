@@ -8,3 +8,6 @@
 
 
 Hi Faiga, I have completed the PR review and added comments regarding the missing requirements.txt and .streamlit/config.toml files referenced in snowflake.yml, as well as the undefined current_db variable and handling of a missing database context. Please review and address these comments
+
+
+Hi Faiga, I have completed the PR review and added comments highlighting the missing configuration files referenced in `snowflake.yml`, the undefined `current_db` variable, and the need to handle scenarios where the database context is unavailable. Please review the feedback and address the suggested changes.
