@@ -1,65 +1,7 @@
-$builds = az pipelines build list --branch master --top 100 --output json | ConvertFrom-Json; $LAST_SUCCESSFUL_BUILD_COMMIT = $builds | Where-Object { $_.buildNumber -like "dept_edi_pipeline_*" -and $_.result -eq "succeeded" } | Sort-Object finishTime -Descending | Select-Object -First 1 -ExpandProperty sourceVersion; Write-Host "LAST_SUCCESSFUL_BUILD_COMMIT: $LAST_SUCCESSFUL_BUILD_COMMIT"
+1. In `snowflake.yml`, `requirements.txt` is referenced under the `artifacts` section, but the file is not included in the same application directory. Please ensure the file is added or remove the reference if it is not required.
 
+2. `.streamlit/config.toml` is also referenced in `snowflake.yml` but is missing from the application directory. Please add the configuration file.
 
+3. `current_brb` is being used in `streamlit_app.py`, but it has not been defined. Please define and initialize the variable before using it to avoid runtime errors.
 
-
-
-
-LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --branch master --status completed --result succeeded --top 100 --query "[?starts_with(buildNumber, 'dept_edi_pipeline_')]|sort_by(@, &finishTime)[-1].sourceVersion" -o tsv)
-
-echo "LAST_SUCCESSFUL_BUILD_COMMIT: $LAST_SUCCESSFUL_BUILD_COMMIT"
-
-power
-
-$LAST_SUCCESSFUL_BUILD_COMMIT = az pipelines build list --branch master --status completed --result succeeded --top 100 --query "[?starts_with(buildNumber, 'dept_edi_pipeline_')]|sort_by(@, &finishTime)[-1].sourceVersion" -o tsv
-
-Write-Host "LAST_SUCCESSFUL_BUILD_COMMIT: $LAST_SUCCESSFUL_BUILD_COMMIT"
-
-
-az pipelines build list --branch $(CURRENT_BRANCH_NAME) -o json |
-jq -r '
-[
-  .[]
-  | select(.buildNumber | startswith("coedw_pipeline_"))
-  | select(.result == "succeeded")
-]
-| sort_by(.finishTime)
-| reverse
-| .[0].sourceVersion
-'
-
-
-
-export LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --definition-ids "$(System.DefinitionId)" --branch refs/heads/master --status completed --result succeeded --query-order FinishTimeDescending --top 100 -o json | jq -r '[.[] | select(.buildNumber | startswith("coedw_pipeline_"))][0].sourceVersion // empty')
-
-
-
-export LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --definition-ids "$(System.DefinitionId)" --branch refs/heads/master --status completed --result succeeded --top 100 -o json | jq -r '[.[] | select(.buildNumber | startswith("coedw_pipeline_"))][0].sourceVersion // empty')
-
-
-export LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --definition-ids "$(System.DefinitionId)" --branch refs/heads/master --status completed --result succeeded --top 100 --query "[?starts_with(buildNumber,'coedw_pipeline_')] | [0].sourceVersion" -o tsv)
-
-
-------------------------
-export LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --branch master --result succeeded --status completed --top 100 --query "[?starts_with(buildNumber,'coedw_pipeline_')] | [0].sourceVersion" -o tsv)
-
-
-----------------------
-export LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines runs list --branch refs/heads/master --status completed --result succeeded --top 100 --query "[?starts_with(buildNumber,'coedw_pipeline_')] | [0].sourceVersion" -o tsv)
-
-
-
------------------------
-
-
-BRANCH_NAME="master"; BUILD_PREFIX="dept_edi_pipeline_"; SUCCESSFUL_BUILD_COMMITS=$(az pipelines build list --branch "$BRANCH_NAME" --status completed --result succeeded --top 1000 --query "[?starts_with(buildNumber, '$BUILD_PREFIX')].sourceVersion" -o tsv); echo "Successful build commit IDs:"; echo "$SUCCESSFUL_BUILD_COMMITS"
-
-
-LAST_SUCCESSFUL_BUILD_COMMIT=$(az pipelines build list --branch master --status completed --result succeeded --top 1000 --query "[?starts_with(buildNumber, 'coedw_pipeline_')]|sort_by(@, &finishTime)[-1].sourceVersion" -o tsv); echo "LAST_SUCCESSFUL_BUILD_COMMIT: $LAST_SUCCESSFUL_BUILD_COMMIT"
-
-
-az pipelines build list --branch refs/heads/master --status completed --result succeeded --top 1000 --query-order finishTimeDescending --query "[?starts_with(buildNumber, 'coedw_pipeline_')].{BuildID:id,BuildNumber:buildNumber,Branch:sourceBranch,Status:status,Result:result,SourceVersion:sourceVersion,QueueTime:queueTime,StartTime:startTime,FinishTime:finishTime,DefinitionID:definition.id,RequestedBy:requestedBy.displayName}" -o table
-
-
-
-BRANCH_NAME="master"; BUILD_PREFIX="dept_edi_pipeline_"; az pipelines build list --branch "$BRANCH_NAME" --status completed --result succeeded --top 1000 --query-order finishTimeDescending --query "[?starts_with(buildNumber, '$BUILD_PREFIX')].{BuildID:id,BuildNumber:buildNumber,BuildName:definition.name,DefinitionID:definition.id,Branch:sourceBranch,SourceVersion:sourceVersion,Status:status,Result:result,Reason:reason,QueueTime:queueTime,StartTime:startTime,FinishTime:finishTime,RequestedBy:requestedBy.displayName,RequestedFor:requestedFor.displayName,Repository:repository.name,Project:project.name}" -o table
+`current_db` is being used in `streamlit_app.py`, but it has not been explicitly defined or initialized before use. Please retrieve the current database dynamically using the active Snowflake session (e.g., `session.get_current_database()`) and initialize the variable before constructing SQL queries to avoid runtime errors.
