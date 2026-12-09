@@ -5,3 +5,6 @@
 3. `current_brb` is being used in `streamlit_app.py`, but it has not been defined. Please define and initialize the variable before using it to avoid runtime errors.
 
 `current_db` is being used in `streamlit_app.py`, but it has not been explicitly defined or initialized before use. Please retrieve the current database dynamically using the active Snowflake session (e.g., `session.get_current_database()`) and initialize the variable before constructing SQL queries to avoid runtime errors.
+
+
+Hi Faiga, I have completed the PR review and added comments regarding the missing requirements.txt and .streamlit/config.toml files referenced in snowflake.yml, as well as the undefined current_db variable and handling of a missing database context. Please review and address these comments
