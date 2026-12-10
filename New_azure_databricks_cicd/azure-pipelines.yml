@@ -1,0 +1,107 @@
+
+parameters:
+  - name: deploymentEnvironment
+    displayName: Select Deployment Environment
+    type: string
+    default: DEV_TEST
+    values:
+      - DEV_TEST
+      - TEST
+      - PROD
+
+trigger: none
+
+pool:
+  vmImage: ubuntu-latest
+
+stages:
+
+  # =====================================
+  # DEV deployment - DEV_TEST selection
+  # =====================================
+  - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
+    - stage: Deploy_DEV
+      displayName: Deploy to DEV
+
+      variables:
+        - group: azure_databricks_lib_dev
+        - name: BUNDLE_TARGET
+          value: dev
+        - name: agentPoolName
+          value: dev-devops-linux-agent-pool
+
+      jobs:
+        - job: DeployDev
+          displayName: Deploy Databricks DEV
+          pool:
+            name: $(agentPoolName)
+          steps:
+            - template: templates/databricks-deploy-steps.yml
+
+  # =====================================
+  # TEST deployment - DEV_TEST selection
+  # =====================================
+  - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
+    - stage: Deploy_TEST_After_DEV
+      displayName: Deploy to TEST
+      dependsOn: Deploy_DEV
+      condition: succeeded()
+
+      variables:
+        - group: azure_databricks_lib_tst
+        - name: BUNDLE_TARGET
+          value: tst
+        - name: agentPoolName
+          value: tst-devops-linux-agent-pool
+
+      jobs:
+        - job: DeployTest
+          displayName: Deploy Databricks TEST
+          pool:
+            name: $(agentPoolName)
+          steps:
+            - template: templates/databricks-deploy-steps.yml
+
+  # =====================================
+  # TEST deployment - TEST selection only
+  # =====================================
+  - ${{ if eq(parameters.deploymentEnvironment, 'TEST') }}:
+    - stage: Deploy_TEST_Only
+      displayName: Deploy to TEST
+
+      variables:
+        - group: azure_databricks_lib_tst
+        - name: BUNDLE_TARGET
+          value: tst
+        - name: agentPoolName
+          value: tst-devops-linux-agent-pool
+
+      jobs:
+        - job: DeployTest
+          displayName: Deploy Databricks TEST
+          pool:
+            name: $(agentPoolName)
+          steps:
+            - template: templates/databricks-deploy-steps.yml
+
+  # =====================================
+  # PROD deployment - PROD selection only
+  # =====================================
+  - ${{ if eq(parameters.deploymentEnvironment, 'PROD') }}:
+    - stage: Deploy_PROD
+      displayName: Deploy to PROD
+
+      variables:
+        - group: azure_databricks_lib
+        - name: BUNDLE_TARGET
+          value: prd
+        - name: agentPoolName
+          value: prd-devops-linux-agent-pool
+
+      jobs:
+        - job: DeployProd
+          displayName: Deploy Databricks PROD
+          pool:
+            name: $(agentPoolName)
+          steps:
+            - template: templates/databricks-deploy-steps.yml
