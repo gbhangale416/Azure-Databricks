@@ -1,0 +1,80 @@
+
+steps:
+  - checkout: self
+
+  # Install Python
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.9'
+      architecture: 'x64'
+
+  # Install dependencies
+  - script: |
+      pip install -e .
+      pip install -r requirements.txt
+    displayName: Install package and dependencies
+
+  # Replace database names in notebooks
+  - script: |
+      python $(Build.SourcesDirectory)/CICD_util/replace_db_in_file.py \
+        -p "$(Build.SourcesDirectory)/Notebooks/" \
+        -de $(BUNDLE_TARGET)
+    displayName: Replace DB names in Notebooks
+
+  # Replace database names in SQL
+  - script: |
+      python $(Build.SourcesDirectory)/CICD_util/replace_db_in_file.py \
+        -p "$(Build.SourcesDirectory)/SQL/" \
+        -de $(BUNDLE_TARGET)
+    displayName: Replace DB names in SQL
+
+  # Update job notification emails only for PROD
+  - script: |
+      if [ "$(BUNDLE_TARGET)" = "prd" ]; then
+        python $(Build.SourcesDirectory)/CICD_util/update_databricks_job_notification_email.py \
+          -p "$(Build.SourcesDirectory)/Jobs/" \
+          -e $(BUNDLE_TARGET) \
+          -em $(JOB_NOTIFICATION_EMAIL)
+      else
+        echo "Skipping PROD email update"
+      fi
+    displayName: Update job notification email
+
+  # Pause scheduled jobs in DEV and TEST
+  - script: |
+      if [ "$(BUNDLE_TARGET)" != "prd" ]; then
+        python $(Build.SourcesDirectory)/CICD_util/update_databricks_job_trigger_pause.py \
+          -p "$(Build.SourcesDirectory)/Jobs/" \
+          -e $(BUNDLE_TARGET)
+      fi
+    displayName: Pause scheduled jobs in DEV and TEST
+
+  # Update cluster policy
+  - script: |
+      python $(Build.SourcesDirectory)/CICD_util/update_cluster_policy.py \
+        -p "$(Build.SourcesDirectory)/Jobs/"
+    displayName: Update cluster policy
+
+  # Validate bundle
+  - script: |
+      databricks bundle validate -t $(BUNDLE_TARGET)
+    displayName: Validate bundle
+    env:
+      DATABRICKS_HOST: $(DATABRICKS_HOST)
+      DATABRICKS_TOKEN: $(DATABRICKS_TOKEN)
+
+  # Deploy bundle
+  - script: |
+      databricks bundle deploy -t $(BUNDLE_TARGET)
+    displayName: Deploy bundle
+    env:
+      DATABRICKS_HOST: $(DATABRICKS_HOST)
+      DATABRICKS_TOKEN: $(DATABRICKS_TOKEN)
+
+  # Run Databricks job
+  - script: |
+      databricks bundle run -t $(BUNDLE_TARGET) Run_SQL_scripts --no-wait
+    displayName: Run Databricks Job
+    env:
+      DATABRICKS_HOST: $(DATABRICKS_HOST)
+      DATABRICKS_TOKEN: $(DATABRICKS_TOKEN)
