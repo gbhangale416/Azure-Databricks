@@ -94,3 +94,58 @@ stages:
           - job: DeployDev
             displayName: Deploy DEV Bundle
             steps:
+              - template: databricks-deploy-steps.yml
+
+  # ----------------------------------------------------------
+  # Stage 3: TEST deployment after successful DEV deployment
+  # ----------------------------------------------------------
+  - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
+      - stage: Deploy_TEST_After_DEV
+        displayName: Deploy Databricks to TEST
+        dependsOn: Deploy_DEV
+        condition: succeeded()
+        variables:
+          - group: azure_databricks_lib_tst
+          - name: BUNDLE_TARGET
+            value: tst
+        jobs:
+          - job: DeployTestAfterDev
+            displayName: Deploy TEST Bundle
+            steps:
+              - template: databricks-deploy-steps.yml
+
+  # ----------------------------------------------------------
+  # Stage 4: TEST-only deployment (allowed from any branch)
+  # ----------------------------------------------------------
+  - ${{ if eq(parameters.deploymentEnvironment, 'TEST') }}:
+      - stage: Deploy_TEST_Only
+        displayName: Deploy Databricks to TEST
+        dependsOn: Validate_Selection
+        condition: succeeded()
+        variables:
+          - group: azure_databricks_lib_tst
+          - name: BUNDLE_TARGET
+            value: tst
+        jobs:
+          - job: DeployTestOnly
+            displayName: Deploy TEST Bundle
+            steps:
+              - template: databricks-deploy-steps.yml
+
+  # ----------------------------------------------------------
+  # Stage 5: PROD deployment (main branch only)
+  # ----------------------------------------------------------
+  - ${{ if eq(parameters.deploymentEnvironment, 'PROD') }}:
+      - stage: Deploy_PROD
+        displayName: Deploy Databricks to PROD
+        dependsOn: Validate_Selection
+        condition: succeeded()
+        variables:
+          - group: azure_databricks_lib
+          - name: BUNDLE_TARGET
+            value: prd
+        jobs:
+          - job: DeployProd
+            displayName: Deploy PROD Bundle
+            steps:
+              - template: databricks-deploy-steps.yml
