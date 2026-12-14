@@ -1,3 +1,9 @@
+# ============================================================
+# Azure Databricks CI/CD
+# DEV_TEST : development branch -> DEV -> TEST
+# TEST     : any branch -> TEST only
+# PROD     : main branch -> PROD only
+# ============================================================
 
 parameters:
   - name: deploymentEnvironment
@@ -9,155 +15,82 @@ parameters:
       - TEST
       - PROD
 
+# Manual execution: select the deployment parameter when queueing.
 trigger: none
 
+# Select one agent pool for the entire run.
+# DEV_TEST uses the DEV agent pool for both DEV and TEST stages.
+variables:
+  - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
+      - name: agentPoolName
+        value: dev-devops-linux-agent-pool
+
+  - ${{ if eq(parameters.deploymentEnvironment, 'TEST') }}:
+      - name: agentPoolName
+        value: tst-devops-linux-agent-pool
+
+  - ${{ if eq(parameters.deploymentEnvironment, 'PROD') }}:
+      - name: agentPoolName
+        value: prd-devops-linux-agent-pool
+
 pool:
-  vmImage: ubuntu-latest
+  name: $(agentPoolName)
 
 stages:
-
-  # =====================================
-  # VALIDATE BRANCH AND PARAMETER
-  # =====================================
+  # ----------------------------------------------------------
+  # Stage 1: Validate selected parameter against source branch
+  # ----------------------------------------------------------
   - stage: Validate_Selection
     displayName: Validate Deployment Selection
-
     jobs:
       - job: ValidateBranch
         displayName: Validate Source Branch
-
         steps:
-          - bash: |
-              echo "Selected Environment: $DEPLOYMENT_ENVIRONMENT"
-              echo "Source Branch: $SOURCE_BRANCH"
+          - task: Bash@3
+            displayName: Validate Parameter and Branch
+            inputs:
+              targetType: inline
+              script: |
+                set -euo pipefail
 
-              case "$DEPLOYMENT_ENVIRONMENT:$SOURCE_BRANCH" in
+                echo "Selected environment: ${DEPLOYMENT_ENVIRONMENT}"
+                echo "Source branch: ${SOURCE_BRANCH}"
 
-                "DEV_TEST:refs/heads/development")
-                  echo "Valid selection: DEV and TEST deployment"
-                  ;;
-
-                "TEST:refs/heads/test")
-                  echo "Valid selection: TEST deployment"
-                  ;;
-
-                "PROD:refs/heads/main")
-                  echo "Valid selection: PROD deployment"
-                  ;;
-
-                *)
-                  echo "ERROR: Invalid deployment environment and branch combination."
-                  echo "DEV_TEST is allowed only from development branch."
-                  echo "TEST is allowed only from test branch."
-                  echo "PROD is allowed only from main branch."
-                  exit 1
-                  ;;
-              esac
-            displayName: Validate Branch Restriction
+                case "${DEPLOYMENT_ENVIRONMENT}:${SOURCE_BRANCH}" in
+                  "DEV_TEST:refs/heads/development")
+                    echo "Valid selection: deploy to DEV and then TEST."
+                    ;;
+                  TEST:*)
+                    echo "Valid selection: deploy to TEST from any branch."
+                    ;;
+                  "PROD:refs/heads/main")
+                    echo "Valid selection: deploy to PROD."
+                    ;;
+                  *)
+                    echo "##vso[task.logissue type=error]Invalid deployment parameter and source branch combination."
+                    echo "DEV_TEST is allowed only from development."
+                    echo "TEST is allowed from any branch."
+                    echo "PROD is allowed only from main."
+                    exit 1
+                    ;;
+                esac
             env:
               DEPLOYMENT_ENVIRONMENT: ${{ parameters.deploymentEnvironment }}
               SOURCE_BRANCH: $(Build.SourceBranch)
 
-  # =====================================
-  # DEV DEPLOYMENT
-  # =====================================
+  # ----------------------------------------------------------
+  # Stage 2: DEV deployment (DEV_TEST selection only)
+  # ----------------------------------------------------------
   - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
-    - stage: Deploy_DEV
-      displayName: Deploy to DEV
-      dependsOn: Validate_Selection
-      condition: succeeded()
-
-      variables:
-        - group: azure_databricks_lib_dev
-        - name: BUNDLE_TARGET
-          value: dev
-        - name: agentPoolName
-          value: dev-devops-linux-agent-pool
-
-      jobs:
-        - job: DeployDev
-          displayName: Deploy Databricks DEV
-
-          pool:
-            name: $(agentPoolName)
-
-          steps:
-            - template: templates/databricks-deploy-steps.yml
-
-  # =====================================
-  # TEST DEPLOYMENT AFTER DEV
-  # =====================================
-  - ${{ if eq(parameters.deploymentEnvironment, 'DEV_TEST') }}:
-    - stage: Deploy_TEST_After_DEV
-      displayName: Deploy to TEST after DEV
-      dependsOn: Deploy_DEV
-      condition: succeeded()
-
-      variables:
-        - group: azure_databricks_lib_tst
-        - name: BUNDLE_TARGET
-          value: tst
-        - name: agentPoolName
-          value: tst-devops-linux-agent-pool
-
-      jobs:
-        - job: DeployTest
-          displayName: Deploy Databricks TEST
-
-          pool:
-            name: $(agentPoolName)
-
-          steps:
-            - template: templates/databricks-deploy-steps.yml
-
-  # =====================================
-  # TEST ONLY
-  # =====================================
-  - ${{ if eq(parameters.deploymentEnvironment, 'TEST') }}:
-    - stage: Deploy_TEST_Only
-      displayName: Deploy to TEST
-      dependsOn: Validate_Selection
-      condition: succeeded()
-
-      variables:
-        - group: azure_databricks_lib_tst
-        - name: BUNDLE_TARGET
-          value: tst
-        - name: agentPoolName
-          value: tst-devops-linux-agent-pool
-
-      jobs:
-        - job: DeployTest
-          displayName: Deploy Databricks TEST
-
-          pool:
-            name: $(agentPoolName)
-
-          steps:
-            - template: templates/databricks-deploy-steps.yml
-
-  # =====================================
-  # PROD ONLY
-  # =====================================
-  - ${{ if eq(parameters.deploymentEnvironment, 'PROD') }}:
-    - stage: Deploy_PROD
-      displayName: Deploy to PROD
-      dependsOn: Validate_Selection
-      condition: succeeded()
-
-      variables:
-        - group: azure_databricks_lib
-        - name: BUNDLE_TARGET
-          value: prd
-        - name: agentPoolName
-          value: prd-devops-linux-agent-pool
-
-      jobs:
-        - job: DeployProd
-          displayName: Deploy Databricks PROD
-
-          pool:
-            name: $(agentPoolName)
-
-          steps:
-            - template: templates/databricks-deploy-steps.yml
+      - stage: Deploy_DEV
+        displayName: Deploy Databricks to DEV
+        dependsOn: Validate_Selection
+        condition: succeeded()
+        variables:
+          - group: azure_databricks_lib_dev
+          - name: BUNDLE_TARGET
+            value: dev
+        jobs:
+          - job: DeployDev
+            displayName: Deploy DEV Bundle
+            steps:
