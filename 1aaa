@@ -11,3 +11,6 @@ Hi Faiga, I have completed the PR review and added comments regarding the missin
 
 
 Hi Faiga, I have completed the PR review and added comments highlighting the missing configuration files referenced in `snowflake.yml`, the undefined `current_db` variable, and the need to handle scenarios where the database context is unavailable. Please review the feedback and address the suggested changes.
+
+
+Hi Faiga, apologies for the oversight. I missed checking the target branch variable in the Azure DevOps Library. I have now added the missing variable to the Library. The pipeline should work as expected now. Please try again.
