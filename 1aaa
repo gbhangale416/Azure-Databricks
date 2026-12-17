@@ -1,16 +1,148 @@
-1. In `snowflake.yml`, `requirements.txt` is referenced under the `artifacts` section, but the file is not included in the same application directory. Please ensure the file is added or remove the reference if it is not required.
+Root cause identified
 
-2. `.streamlit/config.toml` is also referenced in `snowflake.yml` but is missing from the application directory. Please add the configuration file.
+Now we have the actual exception message. The problem is clear.
 
-3. `current_brb` is being used in `streamlit_app.py`, but it has not been defined. Please define and initialize the variable before using it to avoid runtime errors.
+## **1. Root cause**
 
-`current_db` is being used in `streamlit_app.py`, but it has not been explicitly defined or initialized before use. Please retrieve the current database dynamically using the active Snowflake session (e.g., `session.get_current_database()`) and initialize the variable before constructing SQL queries to avoid runtime errors.
+Your screenshot shows:
 
+```
+Unhandled exception.
+System.ArgumentNullException:
+The SQL connection string cannot be null or white space.
+(Parameter 'options')
+```
 
-Hi Faiga, I have completed the PR review and added comments regarding the missing requirements.txt and .streamlit/config.toml files referenced in snowflake.yml, as well as the undefined current_db variable and handling of a missing database context. Please review and address these comments
+The failure occurs here:
 
+```
+Microsoft.Health.SqlServer.DefaultSqlConnectionOptions
+```
 
-Hi Faiga, I have completed the PR review and added comments highlighting the missing configuration files referenced in `snowflake.yml`, the undefined `current_db` variable, and the need to handle scenarios where the database context is unavailable. Please review the feedback and address the suggested changes.
+**Meaning:** The FHIR Server is starting, but it is not receiving the SQL connection string from its application configuration.
 
+This is not a Docker image issue, DNS issue, or FHIR authentication issue.
 
-Hi Faiga, apologies for the oversight. I missed checking the target branch variable in the Azure DevOps Library. I have now added the missing variable to the Library. The pipeline should work as expected now. Please try again.
+The Microsoft Docker sample specifically requires this environment variable:
+
+```
+SqlServer__ConnectionString
+```
+
+[image](https://www.google.com/s2/favicons?domain=https://github.com\&sz=32)
+
+GitHub
+
+## **2. Fix it through Azure Portal**
+
+Open:
+
+**Azure Portal → App Services → Your FHIR App Service**
+
+For example:
+
+`dev-coedw-fhir-sandbox-web-app`
+
+Navigate to:
+
+**Settings → Environment variables → App settings**
+
+Select **Add**.
+
+Enter the following:
+
+## **Required SQL configuration**
+
+Name
+
+`SqlServer__ConnectionString`
+
+&#x20;Copy setting name
+
+Value
+
+```
+Server=tcp:<SQL-SERVER-NAME>.database.windows.net,1433;Initial Catalog=FHIR;Persist Security Info=False;User ID=<SQL-ADMIN-USERNAME>;Password=<SQL-ADMIN-PASSWORD>;MultipleActiveResultSets=False;Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
+```
+
+&#x20;Copy connection string template
+
+Replace the three placeholders with your actual SQL Server name, username and password.
+
+**Important:** Add this under App settings, not the separate Connection strings section. Use the exact double-underscore setting name.
+
+## **3. Verify all FHIR application settings**
+
+In the same App settings page, verify these values:
+
+| Name                                                | Value                               |
+| --------------------------------------------------- | ----------------------------------- |
+| `DataStore`                                         | `SqlServer`                         |
+| `FhirServer__Security__Enabled`                     | `false`                             |
+| `SqlServer__ConnectionString`                       | Your complete SQL connection string |
+| `SqlServer__AllowDatabaseCreation`                  | `true`                              |
+| `SqlServer__Initialize`                             | `true`                              |
+| `SqlServer__SchemaOptions__AutomaticUpdatesEnabled` | `true`                              |
+| `WEBSITES_PORT`                                     | `8080`                              |
+| `WEBSITES_CONTAINER_START_TIME_LIMIT`               | `600`                               |
+
+Check especially that:
+
+- `SqlServer__ConnectionString` is not empty.
+- There are no spelling mistakes.
+- The connection string is entered as one line.
+- The database name is exactly `FHIR`.
+- The SQL password is correct.
+
+## **4. Save and restart**
+
+1. Select **Apply** on Environment variables.
+2. Confirm the changes.
+3. Navigate to App Service → Overview.
+4. Select Restart.
+5. Open Monitoring → Log stream.
+6. Select Container logs.
+
+The SQL connection string exception should disappear.
+
+## **5. Verify SQL connectivity**
+
+If the same error disappears but a new SQL connection error appears, check:
+
+| Check                 | Expected                         |
+| --------------------- | -------------------------------- |
+| SQL Server status     | Available                        |
+| SQL Database status   | Online                           |
+| SQL username/password | Valid                            |
+| SQL firewall          | App Service outbound IPs allowed |
+| TCP port              | 1433                             |
+| Database name         | FHIR                             |
+
+## **6. Expected startup sequence**
+
+1. **Container starts**
+
+   Expected
+
+   Docker image loads successfully.
+2. **Configuration loads**
+
+   SQL connection string is read from environment variables.
+3. **SQL connection**
+
+   FHIR Server connects to Azure SQL Database.
+4. **Database initialization**
+
+   FHIR database schema is initialized or updated.
+5. **FHIR API starts**
+
+   Application starts listening on port 8080.
+6. **Metadata endpoint**
+
+   `GET /metadata` returns HTTP 200.
+
+**Official reference:** [Microsoft FHIR Server Docker configuration](https://github.com/microsoft/fhir-server/blob/main/samples/docker/README.md?utm_source=chatgpt.com).
+
+**My recommendation:** First add only the missing/corrected `SqlServer__ConnectionString` setting and restart. Do not change your SQL database, Docker image, or authentication settings yet.
+
+Once restarted, share the new container logs if another error appears. We can troubleshoot the next stage without rebuilding your Azure resources.
