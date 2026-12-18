@@ -1,0 +1,817 @@
+{
+  "info": {
+    "_postman_id": "95b92bac-69d6-4aa7-8e6c-0269ddd1513c",
+    "name": "Self-hosted Microsoft FHIR Server R4",
+    "description": "FHIR R4 examples. Authorization is No Auth because this POC has FHIR security disabled. Replace FHIR_BASE_URL. Use synthetic data only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "noauth"
+  },
+  "variable": [
+    {
+      "key": "FHIR_BASE_URL",
+      "value": "https://YOUR-APP-NAME.azurewebsites.net"
+    },
+    {
+      "key": "PATIENT_ID",
+      "value": ""
+    },
+    {
+      "key": "OBSERVATION_ID",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Capability Statement",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/metadata",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "metadata"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "02 - Create Patient",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient"
+          ]
+        },
+        "description": "Saves returned Patient id to collection variable PATIENT_ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Patient\",\n  \"active\": true,\n  \"identifier\": [\n    {\n      \"system\": \"https://hospital.example.org/mrn\",\n      \"value\": \"MRN10001\"\n    }\n  ],\n  \"name\": [\n    {\n      \"use\": \"official\",\n      \"family\": \"Sharma\",\n      \"given\": [\n        \"Rahul\"\n      ]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-05-15\",\n  \"telecom\": [\n    {\n      \"system\": \"phone\",\n      \"value\": \"+919876543210\",\n      \"use\": \"mobile\"\n    }\n  ],\n  \"address\": [\n    {\n      \"use\": \"home\",\n      \"city\": \"Pune\",\n      \"state\": \"Maharashtra\",\n      \"country\": \"India\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Patient created\",()=>pm.response.to.have.status(201)); if(pm.response.code===201){let d=pm.response.json();if(d.id)pm.collectionVariables.set(\"PATIENT_ID\",d.id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Read Patient",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient/{{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient",
+            "{{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "04 - Search Patients",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "05 - Search Patient by Name",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient?name=Rahul",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient?name=Rahul"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "06 - Search Patient by Identifier",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient?identifier=https%3A%2F%2Fhospital.example.org%2Fmrn%7CMRN10001",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient?identifier=https%3A%2F%2Fhospital.example.org%2Fmrn%7CMRN10001"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "07 - Search Patients Count 10",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient?_count=10",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient?_count=10"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "08 - Update Patient",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient/{{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient",
+            "{{PATIENT_ID}}"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Patient\",\n  \"id\": \"{{PATIENT_ID}}\",\n  \"active\": true,\n  \"name\": [\n    {\n      \"family\": \"Sharma\",\n      \"given\": [\n        \"Rahul Kumar\"\n      ]\n    }\n  ],\n  \"gender\": \"male\",\n  \"birthDate\": \"1990-05-15\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 - Patient History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient/{{PATIENT_ID}}/_history",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient",
+            "{{PATIENT_ID}}",
+            "_history"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "10 - Create Weight Observation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Observation",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Observation"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Observation\",\n  \"status\": \"final\",\n  \"category\": [\n    {\n      \"coding\": [\n        {\n          \"system\": \"http://terminology.hl7.org/CodeSystem/observation-category\",\n          \"code\": \"vital-signs\"\n        }\n      ]\n    }\n  ],\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://loinc.org\",\n        \"code\": \"29463-7\",\n        \"display\": \"Body weight\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"effectiveDateTime\": \"2026-12-18T10:00:00Z\",\n  \"valueQuantity\": {\n    \"value\": 72.5,\n    \"unit\": \"kg\",\n    \"system\": \"http://unitsofmeasure.org\",\n    \"code\": \"kg\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Observation created\",()=>pm.expect([200,201]).to.include(pm.response.code)); if([200,201].includes(pm.response.code)){let d=pm.response.json();if(d.id)pm.collectionVariables.set(\"OBSERVATION_ID\",d.id);}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Create Blood Pressure Observation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Observation",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Observation"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Observation\",\n  \"status\": \"final\",\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://loinc.org\",\n        \"code\": \"85354-9\",\n        \"display\": \"Blood pressure panel\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"component\": [\n    {\n      \"code\": {\n        \"coding\": [\n          {\n            \"system\": \"http://loinc.org\",\n            \"code\": \"8480-6\"\n          }\n        ]\n      },\n      \"valueQuantity\": {\n        \"value\": 120,\n        \"unit\": \"mmHg\",\n        \"system\": \"http://unitsofmeasure.org\",\n        \"code\": \"mm[Hg]\"\n      }\n    },\n    {\n      \"code\": {\n        \"coding\": [\n          {\n            \"system\": \"http://loinc.org\",\n            \"code\": \"8462-4\"\n          }\n        ]\n      },\n      \"valueQuantity\": {\n        \"value\": 80,\n        \"unit\": \"mmHg\",\n        \"system\": \"http://unitsofmeasure.org\",\n        \"code\": \"mm[Hg]\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 - Search Patient Observations",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Observation?patient={{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Observation?patient={{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "13 - Search Vital Signs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Observation?patient={{PATIENT_ID}}&category=vital-signs",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Observation?patient={{PATIENT_ID}}&category=vital-signs"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "14 - Create Encounter",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Encounter",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Encounter"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Encounter\",\n  \"status\": \"finished\",\n  \"class\": {\n    \"system\": \"http://terminology.hl7.org/CodeSystem/v3-ActCode\",\n    \"code\": \"AMB\"\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"period\": {\n    \"start\": \"2026-12-18T09:00:00Z\",\n    \"end\": \"2026-12-18T09:30:00Z\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "15 - Search Encounters",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Encounter?patient={{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Encounter?patient={{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "16 - Create Condition",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Condition",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Condition"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Condition\",\n  \"clinicalStatus\": {\n    \"coding\": [\n      {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/condition-clinical\",\n        \"code\": \"active\"\n      }\n    ]\n  },\n  \"verificationStatus\": {\n    \"coding\": [\n      {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/condition-ver-status\",\n        \"code\": \"confirmed\"\n      }\n    ]\n  },\n  \"code\": {\n    \"coding\": [\n      {\n        \"system\": \"http://snomed.info/sct\",\n        \"code\": \"44054006\",\n        \"display\": \"Type 2 diabetes mellitus\"\n      }\n    ]\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"recordedDate\": \"2026-12-18\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "17 - Search Conditions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Condition?patient={{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Condition?patient={{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "18 - Create MedicationRequest (example)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/MedicationRequest",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "MedicationRequest"
+          ]
+        },
+        "description": "Illustrative test data only; not a prescribing recommendation.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"MedicationRequest\",\n  \"status\": \"active\",\n  \"intent\": \"order\",\n  \"medicationCodeableConcept\": {\n    \"text\": \"Example medication\"\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"authoredOn\": \"2026-12-18\",\n  \"dosageInstruction\": [\n    {\n      \"text\": \"Example dosage instruction - test data only\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "19 - Search MedicationRequests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/MedicationRequest?patient={{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "MedicationRequest?patient={{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "20 - Create DiagnosticReport",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/DiagnosticReport",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "DiagnosticReport"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"DiagnosticReport\",\n  \"status\": \"final\",\n  \"code\": {\n    \"text\": \"Complete Blood Count\"\n  },\n  \"subject\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"effectiveDateTime\": \"2026-12-18\",\n  \"conclusion\": \"Example test report.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21 - Create AllergyIntolerance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/AllergyIntolerance",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "AllergyIntolerance"
+          ]
+        },
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"AllergyIntolerance\",\n  \"clinicalStatus\": {\n    \"coding\": [\n      {\n        \"system\": \"http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical\",\n        \"code\": \"active\"\n      }\n    ]\n  },\n  \"patient\": {\n    \"reference\": \"Patient/{{PATIENT_ID}}\"\n  },\n  \"code\": {\n    \"text\": \"Example peanut allergy\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "22 - Search AllergyIntolerance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/AllergyIntolerance?patient={{PATIENT_ID}}",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "AllergyIntolerance?patient={{PATIENT_ID}}"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "23 - Patient Type History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/Patient/_history",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "Patient",
+            "_history"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "24 - System History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/_history",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": [
+            "_history"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "25 - Transaction Bundle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/fhir+json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/fhir+json"
+          }
+        ],
+        "url": {
+          "raw": "{{FHIR_BASE_URL}}/",
+          "host": [
+            "{{FHIR_BASE_URL}}"
+          ],
+          "path": []
+        },
+        "description": "Creates fixed-ID Patient and Observation in one transaction. Run once or change the Patient ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resourceType\": \"Bundle\",\n  \"type\": \"transaction\",\n  \"entry\": [\n    {\n      \"resource\": {\n        \"resourceType\": \"Patient\",\n        \"id\": \"patient-transaction-100\",\n        \"active\": true,\n        \"name\": [\n          {\n            \"family\": \"Patil\",\n            \"given\": [\n              \"Amit\"\n            ]\n          }\n        ],\n        \"gender\": \"male\"\n      },\n      \"request\": {\n        \"method\": \"PUT\",\n        \"url\": \"Patient/patient-transaction-100\"\n      }\n    },\n    {\n      \"resource\": {\n        \"resourceType\": \"Observation\",\n        \"status\": \"final\",\n        \"code\": {\n          \"text\": \"Body weight\"\n        },\n        \"subject\": {\n          \"reference\": \"Patient/patient-transaction-100\"\n        },\n        \"valueQuantity\": {\n          \"value\": 70,\n          \"unit\": \"kg\"\n        }\n      },\n      \"request\": {\n        \"method\": \"POST\",\n        \"url\": \"Observation\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}
