@@ -1,15 +1,22 @@
-Streamlit CI/CD – Development Completed
-Hi Amey,
+Request for Snowflake User Account and Role – Team Test Pipeline
 
-I wanted to share an update on the Streamlit CI/CD implementation.
+Hi Fiaga,
 
-The development has been completed successfully, and there are currently no blockers. The implementation is ready for a walkthrough.
+As part of the current sprint, I am working on developing a new Snowflake deployment pipeline for the Team Test environment.
 
-Please find the attached document for an overview of the implementation and related details.
+To proceed with the pipeline configuration and deployment activities, could you please provide the required Snowflake service account/user credentials and the appropriate role with the necessary permissions?
 
-I will schedule a demo this Thursday to walk everyone through the CI/CD workflow, explain the implementation and deployment process, and address any questions or feedback.
+Please share the following details:
 
-Please let me know if there are any specific topics you would like me to cover during the demo.
+- Snowflake service account/user name.
+- Appropriate role and required privileges.
+- Warehouse and database access details, if applicable.
 
-Thanks,  
-Girish
+These details will be used to configure the Snowflake connection in the pipeline securely.
+
+Please let me know if any additional information is required from my side.
+
+Thanks,\
+[Your Name]
+
+Add a specific response deadlineRequest secure credential sharing
