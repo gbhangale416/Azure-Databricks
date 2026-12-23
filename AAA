@@ -1,22 +1,21 @@
-Request for Snowflake User Account and Role – Team Test Pipeline
-
+Request for Snowflake Service Account and Role – MOBILE APPS Team
 Hi Fiaga,
 
-As part of the current sprint, I am working on developing a new Snowflake deployment pipeline for the Team Test environment.
+As part of the current sprint, I am working on developing a new Snowflake deployment pipeline for the MOBILE APPS team.
 
-To proceed with the pipeline configuration and deployment activities, could you please provide the required Snowflake service account/user credentials and the appropriate role with the necessary permissions?
+To proceed with the pipeline configuration and deployment activities, could you please provide the required Snowflake service account details and the appropriate roles and permissions?
 
-Please share the following details:
+Please share the following details for both Dev_Test and Production environments:
 
-- Snowflake service account/user name.
-- Appropriate role and required privileges.
-- Warehouse and database access details, if applicable.
+Snowflake service account/user name.
 
-These details will be used to configure the Snowflake connection in the pipeline securely.
+Appropriate Snowflake role and required privileges.
+
+Warehouse details and access permissions.
+
+These details will be used to configure the Snowflake connections in the deployment pipeline.
 
 Please let me know if any additional information is required from my side.
 
-Thanks,\
-[Your Name]
-
-Add a specific response deadlineRequest secure credential sharing
+Thanks,
+Girish Bhangale
